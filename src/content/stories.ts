@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { checkType, downloadResource, getUrlFromInfoApi, openInNewTab } from './utils/fn';
+import { checkType, downloadResource, getHighestResolutionImageUrl, getHighestResolutionVideoUrl, getUrlFromInfoApi, openInNewTab } from './utils/fn';
 import { getMediaName } from './utils/filename';
 import type { Stories } from '../types/stories';
 import type { ReelsMedia } from '../types/global';
@@ -102,7 +102,7 @@ export class StoriesPageHandler implements PageHandler {
             if (dayjs.unix(media.expiring_at).isBefore(dayjs())) {
                 return false;
             }
-            const url = media.video_versions?.[0].url || media.image_versions2.candidates[0].url;
+            const url = getHighestResolutionVideoUrl(media) ?? getHighestResolutionImageUrl(media);
             const final = (obj: any) => {
                 if (target.className.includes('download-btn')) {
                     downloadResource({ ...obj, type: MediaType.Story });

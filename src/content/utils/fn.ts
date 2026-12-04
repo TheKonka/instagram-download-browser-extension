@@ -86,12 +86,25 @@ const findMediaId = async (postId: string) => {
     return mediaIdCache.get(postId);
 };
 
-export const getImgOrVideoUrl = (item: Record<string, any>) => {
-    if ('video_versions' in item) {
-        return item.video_versions[0].url;
-    } else {
-        return item.image_versions2.candidates[0].url;
+export const getHighestResolutionVideoUrl = (item: Record<string, any>) => {
+    if (!Array.isArray(item.video_versions) || item.video_versions.length === 0) {
+        return undefined;
     }
+    return [...item.video_versions]
+        .sort((a, b) => (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0))[0].url;
+};
+
+export const getHighestResolutionImageUrl = (item: Record<string, any>) => {
+    const candidates = item.image_versions2?.candidates;
+    if (!Array.isArray(candidates) || candidates.length === 0) {
+        return undefined;
+    }
+    return [...candidates]
+        .sort((a, b) => (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0))[0].url;
+};
+
+export const getImgOrVideoUrl = (item: Record<string, any>) => {
+    return getHighestResolutionVideoUrl(item) ?? getHighestResolutionImageUrl(item);
 };
 
 export const getDataFromAPI = async (articleNode: HTMLElement) => {
