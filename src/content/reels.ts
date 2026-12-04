@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { checkType, downloadResource, fetchHtml, getUrlFromInfoApi, openInNewTab } from './utils/fn';
+import { checkType, downloadResource, fetchHtml, getHighestResolutionImageUrl, getHighestResolutionVideoUrl, getUrlFromInfoApi, openInNewTab } from './utils/fn';
 import { DownloadParams, getMediaName } from './utils/filename';
 import type { Reels } from '../types/reels';
 import { CLASS_CUSTOM_BUTTON, MediaType } from "../constants";
@@ -56,7 +56,7 @@ export class ReelsPageHandler implements PageHandler {
         };
 
         const handleMedia = (media: Reels.Media) => {
-            const url = media.video_versions?.[0].url || media.image_versions2.candidates[0].url;
+            const url = getHighestResolutionVideoUrl(media) ?? getHighestResolutionImageUrl(media);
             final({
                 url: url,
                 username: media.user.username,
