@@ -112,7 +112,7 @@ export const getDataFromAPI = async (articleNode: HTMLElement) => {
             return null;
         }
         if (!mediaInfoCache.has(mediaId)) {
-            const url = 'https://i.instagram.com/api/v1/media/' + mediaId + '/info/';
+            const url = 'https://www.instagram.com/api/v1/media/' + mediaId + '/info/';
             const resp = await fetch(url, {
                 method: 'GET',
                 headers: {
