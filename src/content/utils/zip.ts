@@ -8,7 +8,7 @@ import { storageCache } from "./storage";
 async function handleZipFirefox(articleNode: HTMLElement) {
     const data = await getDataFromAPI(articleNode);
     const blobList = [];
-    if (data.caption) {
+    if (data.caption && (storageCache.settings.setting_zip_include_caption ?? true)) {
         blobList.push({
             filename: "caption.txt",
             content: data.caption.text,
@@ -84,7 +84,7 @@ async function handleZipChrome(articleNode: HTMLElement) {
     const zipFileWriter = new BlobWriter();
     const zipWriter = new ZipWriter(zipFileWriter);
     const { setting_format_replace_jpeg_with_jpg } = storageCache.settings;
-    if (data.caption) {
+    if (data.caption && (storageCache.settings.setting_zip_include_caption ?? true)) {
         await zipWriter.add("caption.txt", new TextReader(data.caption.text), { useWebWorkers: false });
     }
     if ('carousel_media' in data) {
