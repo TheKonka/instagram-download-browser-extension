@@ -112,24 +112,38 @@ export const getDataFromAPI = async (articleNode: HTMLElement) => {
             return null;
         }
         if (!mediaInfoCache.has(mediaId)) {
-            const url = 'https://i.instagram.com/api/v1/media/' + mediaId + '/info/';
-            const resp = await fetch(url, {
-                method: 'GET',
-                headers: {
-                    Accept: '*/*',
-                    'X-IG-App-ID': appId,
-                },
-                credentials: 'include',
-                mode: 'cors',
-                referrerPolicy: 'no-referrer',
-            });
+            // i.instagram.com may answer HTTP 200 with {"status":"fail"} and no `items`,
+            // so try the same-origin host first and validate the body, not just the status code.
+            const hosts = ['https://www.instagram.com', 'https://i.instagram.com'];
+            for (const host of hosts) {
+                try {
+                    const resp = await fetch(host + '/api/v1/media/' + mediaId + '/info/', {
+                        method: 'GET',
+                        headers: {
+                            Accept: '*/*',
+                            'X-IG-App-ID': appId,
+                        },
+                        credentials: 'include',
+                        mode: 'cors',
+                        referrerPolicy: 'no-referrer',
+                    });
 
-            if (resp.status !== 200) {
-                console.log(`Fetch info API failed with status code: ${resp.status}`);
-                return null;
+                    if (resp.status !== 200) {
+                        console.log(`Fetch info API (${host}) failed with status code: ${resp.status}`);
+                        continue;
+                    }
+                    const respJson = await resp.json();
+                    if (respJson?.status !== 'ok' || !Array.isArray(respJson.items) || respJson.items.length === 0) {
+                        console.log(`Fetch info API (${host}) returned no items: ${respJson?.message}`);
+                        continue;
+                    }
+                    mediaInfoCache.set(mediaId, respJson);
+                    break;
+                } catch (err) {
+                    console.log(`Fetch info API (${host}) threw: ${err}`);
+                }
             }
-            const respJson = await resp.json();
-            mediaInfoCache.set(mediaId, respJson);
+            if (!mediaInfoCache.has(mediaId)) return null;
         }
         const infoJson = mediaInfoCache.get(mediaId);
         return infoJson.items[0];
