@@ -3,6 +3,7 @@ import { CONFIG_LIST } from '../../constants';
 export interface StorageSettings {
     setting_show_open_in_new_tab_icon?: boolean;
     setting_show_zip_download_icon?: boolean;
+    setting_zip_include_caption?: boolean;
     setting_enable_threads?: boolean;
     setting_enable_video_controls?: boolean;
     setting_enable_explore_video_clickthrough?: boolean;

@@ -14,6 +14,7 @@ function App() {
    const [useIndexing, setUseIndexing] = useState<boolean>(true);
    const [enableDatetimeFormat, setEnableDatetimeFormat] = useState<boolean>(true);
    const [enableZipDownload, setEnableZipDownload] = useState<boolean>(true);
+   const [zipIncludeCaption, setZipIncludeCaption] = useState<boolean>(true);
 
    const [fileNameFormat, setFileNameFormat] = useState<string>(DEFAULT_FILENAME_FORMAT);
    const [dateTimeFormat, setDateTimeFormat] = useState<string>(DEFAULT_DATETIME_FORMAT);
@@ -30,6 +31,7 @@ function App() {
          setUseIndexing(!!res.setting_format_use_indexing);
          setEnableDatetimeFormat(!!res.setting_enable_datetime_format);
          setEnableZipDownload(!!res.setting_show_zip_download_icon);
+         setZipIncludeCaption(res.setting_zip_include_caption ?? true);
 
          setFileNameFormat(res.setting_format_filename || DEFAULT_FILENAME_FORMAT);
          setDateTimeFormat(res.setting_format_datetime || DEFAULT_DATETIME_FORMAT);
@@ -71,6 +73,12 @@ function App() {
                   setValue={setEnableZipDownload}
                   label="Show `Download ZIP` Icon"
                   id="setting_show_zip_download_icon"
+               />
+               <SettingItem
+                  value={zipIncludeCaption}
+                  setValue={setZipIncludeCaption}
+                  label="Include Caption In ZIP"
+                  id="setting_zip_include_caption"
                />
 
                <h2>Download File Name Settings</h2>
