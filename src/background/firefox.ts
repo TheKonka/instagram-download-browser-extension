@@ -44,6 +44,8 @@ browser.runtime.onStartup.addListener(() => {
 async function listenInstagram(details: browser.webRequest._OnBeforeRequestDetails, jsonData: Record<string, any>) {
     switch (details.url) {
         case 'https://www.instagram.com/api/graphql':
+            // highlights (xdt_api__v1__feed__reels_media__connection) are now fetched from /api/graphql
+            saveHighlights(jsonData);
             saveStories(jsonData);
             break;
         case 'https://www.instagram.com/graphql/query':
