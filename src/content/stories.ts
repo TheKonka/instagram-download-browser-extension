@@ -141,30 +141,29 @@ export class StoriesPageHandler implements PageHandler {
                 });
             }
 
-            // when open the page from an empty tab, data return with html but not xhr
-            if (window.history.length <= 2) {
-                for (const script of window.document.scripts) {
-                    try {
-                        const innerHTML = script.innerHTML;
-                        const data = JSON.parse(innerHTML);
-                        if (innerHTML.includes('xdt_api__v1__feed__reels_media')) {
-                            const res = findStories(data);
-                            if (res) {
-                                handleMedia(res.reels_media[0], mediaIndex);
-                                return;
-                            }
-                        }
-                    } catch {
-                    }
-                }
-            }
-
             const user_id = new Map(stories_user_ids || []).get(posterName);
             if (typeof user_id === 'string') {
                 const item = stories_reels_media_data.get(user_id);
                 if (item && steps.length === item.items.length) {
                     const result = handleMedia(item, mediaIndex);
                     if (result) return;
+                }
+            }
+
+            // When the story page is loaded directly (or reloaded), the stories data is embedded
+            // in the HTML instead of arriving via XHR, so it never reaches the cache. Read it from
+            // the page, but only use the entry that belongs to the user in the URL, since after
+            // in-app navigation the embedded data can be for a different user.
+            for (const script of window.document.scripts) {
+                try {
+                    const innerHTML = script.innerHTML;
+                    if (!innerHTML.includes('xdt_api__v1__feed__reels_media')) continue;
+                    const res = findStories(JSON.parse(innerHTML));
+                    const item = res?.reels_media.find(
+                        (i) => i.user?.username === posterName || (typeof user_id === 'string' && i.id === user_id)
+                    );
+                    if (item && handleMedia(item, mediaIndex)) return;
+                } catch {
                 }
             }
 
