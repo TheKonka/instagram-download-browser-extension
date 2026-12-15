@@ -3,7 +3,18 @@ import { DownloadParams, getFilenameFromUrl } from './filename';
 
 import { storageCache } from './storage';
 
+// Instagram streams videos through Media Source Extensions, so a <video> element's src is a
+// blob: handle bound to the page's player, not a file. It cannot be downloaded or opened in
+// another tab; reaching one here means the real media URL could not be found.
+function rejectBlobUrl(url: string) {
+    if (!url.startsWith('blob:')) return false;
+    console.error(`Refusing blob URL, the real media URL could not be found: ${url}`);
+    alert('Could not find the media URL for this item. Try reloading the page and clicking again.');
+    return true;
+}
+
 export async function openInNewTab(url: string) {
+    if (rejectBlobUrl(url)) return;
     try {
         await chrome.runtime.sendMessage({ type: MESSAGE_OPEN_URL, data: url });
     } catch {
@@ -181,13 +192,10 @@ export const getUrlFromInfoApi = async (articleNode: HTMLElement, mediaIdx = 0):
 
 export async function downloadResource(params: DownloadParams) {
     const { url } = params
+    if (rejectBlobUrl(url)) return;
     console.log(`Downloading ${url}`);
     const filename = await getFilenameFromUrl(params);
 
-    if (url.startsWith('blob:')) {
-        forceDownload(url, filename, 'mp4');
-        return;
-    }
     fetch(url, {
         headers: new Headers({
             Origin: location.origin,
