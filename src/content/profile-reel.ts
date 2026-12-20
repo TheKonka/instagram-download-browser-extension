@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { checkType, downloadResource, getUrlFromInfoApi, openInNewTab } from './utils/fn';
+import { checkType, downloadResource, getHighestResolutionImageUrl, getHighestResolutionVideoUrl, getUrlFromInfoApi, openInNewTab } from './utils/fn';
 import { DownloadParams, getMediaName } from './utils/filename';
 import { ProfileReel } from '../types/profileReel';
 import { CLASS_CUSTOM_BUTTON, MediaType } from "../constants";
@@ -140,7 +140,7 @@ export class ReelPageHandler implements PageHandler {
 
             const media = new Map(profile_reels_edges_data || []).get(code) as ProfileReel.Media | undefined;
             if (media) {
-                const url = media.video_versions?.[0].url || media.image_versions2.candidates[0].url;
+                const url = getHighestResolutionVideoUrl(media) ?? getHighestResolutionImageUrl(media);
                 const times = target.parentElement?.parentElement?.parentElement?.querySelectorAll('time');
                 const time = times ? times[times.length - 1]?.getAttribute('datetime') : undefined;
                 final({
@@ -179,7 +179,7 @@ export class ReelPageHandler implements PageHandler {
                         if (res) {
                             for (const media of res.items) {
                                 if (media.code === code) {
-                                    const url = media.video_versions?.[0].url || media.image_versions2.candidates[0].url;
+                                    const url = getHighestResolutionVideoUrl(media) ?? getHighestResolutionImageUrl(media);
                                     final({
                                         url: url,
                                         username: media.user.username,
