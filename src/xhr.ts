@@ -1,4 +1,4 @@
-import { EXTENSION_ID } from './constants';
+import { EXTENSION_ID, STORED_GRAPHQL_DATA } from './constants';
 
 const oldXHROpen = window.XMLHttpRequest.prototype.open;
 
@@ -47,7 +47,9 @@ window.XMLHttpRequest.prototype.open = function (method, url) {
          case '/graphql/query':
          case 'https://www.instagram.com/graphql/query':
             this.addEventListener('load', function () {
-               chrome.runtime.sendMessage(EXTENSION_ID, { api: 'https://www.instagram.com/graphql/query', data: this.responseText });
+               if (STORED_GRAPHQL_DATA.test(this.responseText)) {
+                  chrome.runtime.sendMessage(EXTENSION_ID, { api: 'https://www.instagram.com/graphql/query', data: this.responseText });
+               }
 
                try {
                   const data = JSON.parse(this.responseText);
@@ -102,6 +104,7 @@ window.XMLHttpRequest.prototype.open = function (method, url) {
          case 'https://www.threads.com/graphql/query':
          case '/api/graphql':
             this.addEventListener('load', function () {
+               if (!STORED_GRAPHQL_DATA.test(this.responseText)) return;
                chrome.runtime.sendMessage(EXTENSION_ID, { api: 'https://www.instagram.com/api/graphql', data: this.responseText });
             });
             break;

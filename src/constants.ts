@@ -11,6 +11,10 @@ export const CONFIG_LIST = [
     'setting_format_datetime',
 ];
 
+// GraphQL responses the background stores (stories, highlights, home reels, profile reels).
+// The page forwards only responses matching this, so the background never parses the rest.
+export const STORED_GRAPHQL_DATA = /xdt_api__v1__(feed__reels_media|clips__(home|user)__connection_v2)/;
+
 export enum MediaType {
     Post = 'POST',
     Story = 'STOR',
