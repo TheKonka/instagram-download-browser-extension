@@ -3,7 +3,18 @@ import { DownloadParams, getFilenameFromUrl } from './filename';
 
 import { storageCache } from './storage';
 
+// Instagram streams videos through Media Source Extensions, so a <video> element's src is a
+// blob: handle bound to the page's player, not a file. It cannot be downloaded or opened in
+// another tab; reaching one here means the real media URL could not be found.
+function rejectBlobUrl(url: string) {
+    if (!url.startsWith('blob:')) return false;
+    console.error(`Refusing blob URL, the real media URL could not be found: ${url}`);
+    alert('Could not find the media URL for this item. Try reloading the page and clicking again.');
+    return true;
+}
+
 export async function openInNewTab(url: string) {
+    if (rejectBlobUrl(url)) return;
     try {
         await chrome.runtime.sendMessage({ type: MESSAGE_OPEN_URL, data: url });
     } catch {
@@ -86,12 +97,25 @@ const findMediaId = async (postId: string) => {
     return mediaIdCache.get(postId);
 };
 
-export const getImgOrVideoUrl = (item: Record<string, any>) => {
-    if ('video_versions' in item) {
-        return item.video_versions[0].url;
-    } else {
-        return item.image_versions2.candidates[0].url;
+export const getHighestResolutionVideoUrl = (item: Record<string, any>) => {
+    if (!Array.isArray(item.video_versions) || item.video_versions.length === 0) {
+        return undefined;
     }
+    return [...item.video_versions]
+        .sort((a, b) => (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0))[0].url;
+};
+
+export const getHighestResolutionImageUrl = (item: Record<string, any>) => {
+    const candidates = item.image_versions2?.candidates;
+    if (!Array.isArray(candidates) || candidates.length === 0) {
+        return undefined;
+    }
+    return [...candidates]
+        .sort((a, b) => (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0))[0].url;
+};
+
+export const getImgOrVideoUrl = (item: Record<string, any>) => {
+    return getHighestResolutionVideoUrl(item) ?? getHighestResolutionImageUrl(item);
 };
 
 export const getDataFromAPI = async (articleNode: HTMLElement) => {
@@ -181,13 +205,10 @@ export const getUrlFromInfoApi = async (articleNode: HTMLElement, mediaIdx = 0):
 
 export async function downloadResource(params: DownloadParams) {
     const { url } = params
+    if (rejectBlobUrl(url)) return;
     console.log(`Downloading ${url}`);
     const filename = await getFilenameFromUrl(params);
 
-    if (url.startsWith('blob:')) {
-        forceDownload(url, filename, 'mp4');
-        return;
-    }
     fetch(url, {
         headers: new Headers({
             Origin: location.origin,

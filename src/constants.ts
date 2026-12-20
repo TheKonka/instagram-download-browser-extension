@@ -1,6 +1,7 @@
 export const CONFIG_LIST = [
     'setting_show_open_in_new_tab_icon',
     'setting_show_zip_download_icon',
+    'setting_zip_include_caption',
     'setting_enable_threads',
     'setting_enable_video_controls',
     'setting_enable_explore_video_clickthrough',
@@ -10,6 +11,10 @@ export const CONFIG_LIST = [
     'setting_format_filename',
     'setting_format_datetime',
 ];
+
+// GraphQL responses the background stores (stories, highlights, home reels, profile reels).
+// The page forwards only responses matching this, so the background never parses the rest.
+export const STORED_GRAPHQL_DATA = /xdt_api__v1__(feed__reels_media|clips__(home|user)__connection_v2)/;
 
 export enum MediaType {
     Post = 'POST',

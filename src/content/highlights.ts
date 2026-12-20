@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { checkType, downloadResource, openInNewTab } from './utils/fn';
+import { checkType, downloadResource, getHighestResolutionImageUrl, getHighestResolutionVideoUrl, openInNewTab } from './utils/fn';
 import { DownloadParams, getMediaName } from './utils/filename';
 import type { Highlight } from '../types/highlights';
 import type { ReelsMedia } from '../types/global';
@@ -46,7 +46,7 @@ export async function highlightsOnClicked(target: HTMLAnchorElement, containerNo
                         ?.split('/')
                         .filter((_) => _);
                     if (hrefArr?.length === 1) {
-                        posterName = hrefArr[1];
+                        posterName = hrefArr[0];
                         break;
                     }
                 }
@@ -69,7 +69,7 @@ export async function highlightsOnClicked(target: HTMLAnchorElement, containerNo
 
     const handleMedias = (data: Highlight.Node) => {
         const media = data.items[mediaIndex];
-        const url = media.video_versions?.[0].url || media.image_versions2.candidates[0].url;
+        const url = getHighestResolutionVideoUrl(media) ?? getHighestResolutionImageUrl(media);
         final(url, {
             username: data.user.username,
             datetime: dayjs.unix(media.taken_at),

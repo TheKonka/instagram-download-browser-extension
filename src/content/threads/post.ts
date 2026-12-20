@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { downloadResource, openInNewTab } from '../utils/fn';
+import { downloadResource, getHighestResolutionImageUrl, getHighestResolutionVideoUrl, openInNewTab } from '../utils/fn';
 import { getMediaName } from '../utils/filename';
 import { MediaType } from "../../constants";
 
@@ -53,7 +53,7 @@ function handleMedia(post: any, action: 'download' | 'open') {
     }
     if (Array.isArray(carousel_media) && carousel_media.length > 0) {
         carousel_media.forEach((item: any) => {
-            const url = item.video_versions?.[0]?.url || item.image_versions2?.candidates?.[0]?.url;
+            const url = getHighestResolutionVideoUrl(item) ?? getHighestResolutionImageUrl(item);
             if (!url) return;
             final({
                 url: url,
@@ -63,7 +63,7 @@ function handleMedia(post: any, action: 'download' | 'open') {
             });
         });
     } else {
-        const url = video_versions?.[0]?.url || image_versions2?.candidates?.[0]?.url;
+        const url = getHighestResolutionVideoUrl(post) ?? getHighestResolutionImageUrl(post);
         if (url) {
             final({
                 url: url,
@@ -74,7 +74,7 @@ function handleMedia(post: any, action: 'download' | 'open') {
         } else {
             const data = text_post_app_info?.linked_inline_media;
             if (data && Array.isArray(data.video_versions)) {
-                const url = data.video_versions[0]?.url;
+                const url = getHighestResolutionVideoUrl(data);
                 if (!url) return;
                 final({
                     url: url,
@@ -84,7 +84,7 @@ function handleMedia(post: any, action: 'download' | 'open') {
                 });
             } else if (data && Array.isArray(data.carousel_media)) {
                 data.carousel_media.forEach((item: any) => {
-                    const url = item.video_versions?.[0]?.url || item.image_versions2?.candidates?.[0]?.url;
+                    const url = getHighestResolutionVideoUrl(item) ?? getHighestResolutionImageUrl(item);
                     if (!url) return;
                     final({
                         url: url,
