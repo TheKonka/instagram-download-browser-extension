@@ -1,6 +1,7 @@
 export const CONFIG_LIST = [
     'setting_show_open_in_new_tab_icon',
     'setting_show_zip_download_icon',
+    'setting_zip_include_caption',
     'setting_enable_threads',
     'setting_enable_video_controls',
     'setting_enable_explore_video_clickthrough',
