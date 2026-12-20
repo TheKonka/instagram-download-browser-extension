@@ -34,7 +34,20 @@ export class ReelsPageHandler implements PageHandler {
             checkType() === 'pc'
                 ? document.querySelectorAll('section>main>div>div')
                 : document.querySelectorAll('section>main>div>div>div');
-        for (const item of reelsList) {
+        // The reels viewer opened from the feed is rendered outside `section main`.
+        // Find each of its reels from the video, up to the item that also holds the like button.
+        const viewerItems: Element[] = [];
+        for (const video of document.querySelectorAll('video')) {
+            if (video.closest('section main')) continue;
+            let node = video.parentElement;
+            for (let depth = 0; node && depth < 20; depth++, node = node.parentElement) {
+                if (node.querySelector(likeIconSelector)) {
+                    viewerItems.push(node);
+                    break;
+                }
+            }
+        }
+        for (const item of [...reelsList, ...viewerItems]) {
             const likeBtn = item.querySelector(likeIconSelector);
             if (likeBtn && item.getElementsByClassName(CLASS_CUSTOM_BUTTON).length === 0) {
                 addCustomBtn(
