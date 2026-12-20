@@ -90,6 +90,8 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
 
                 switch (api) {
                     case 'https://www.instagram.com/api/graphql':
+                        // highlights (xdt_api__v1__feed__reels_media__connection) are now fetched from /api/graphql
+                        saveHighlights(jsonData);
                         saveStories(jsonData);
                         break;
                     case 'https://www.instagram.com/graphql/query':
