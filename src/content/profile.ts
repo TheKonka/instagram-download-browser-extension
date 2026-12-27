@@ -1,4 +1,9 @@
 import { downloadResource, openInNewTab } from './utils/fn';
+import type { IconColor } from '../types/global';
+import { CLASS_CUSTOM_BUTTON, PROFILE_PAGE_VIDEO_SVG_PATH } from '../constants';
+import { addCustomBtn, addVideoDownloadCoverBtn } from './button';
+import type { PageHandler } from './handlers';
+import { postOnClicked } from './post';
 
 export async function profileOnClicked(target: HTMLAnchorElement) {
     const { user_profile_pic_url } = await chrome.storage.local.get(['user_profile_pic_url']);
@@ -18,14 +23,6 @@ export async function profileOnClicked(target: HTMLAnchorElement) {
     }
 }
 
-
-import type { IconColor } from '../types/global';
-import { CLASS_CUSTOM_BUTTON } from '../constants';
-import { addCustomBtn, addVideoDownloadCoverBtn } from './button';
-import type { PageHandler } from './handlers';
-import { VIDEO_SVG_PATH } from '../constants';
-import { postOnClicked } from './post';
-
 export class ProfilePageHandler implements PageHandler {
     match(url: URL, pathnameList: string[]) {
         return pathnameList.length === 1 || (pathnameList.length === 2 && ['tagged', 'reels'].includes(pathnameList[1]));
@@ -43,12 +40,12 @@ export class ProfilePageHandler implements PageHandler {
         const pathnameList = window.location.pathname.split('/').filter(e => e);
         const postsRows = document.querySelector('header')?.parentElement
             ?.lastElementChild
-            ?.querySelectorAll(`:scope>div>div>div>div ${pathnameList.length === 1 ? '>div' : ''}`);
+            ?.querySelectorAll(`div[data-polaris-grid-row]`);
 
         postsRows?.forEach((row) => {
             row.childNodes.forEach((item) => {
                 if (item instanceof HTMLDivElement && item.getElementsByClassName(CLASS_CUSTOM_BUTTON).length === 0) {
-                    const videoSvg = item.querySelector(`path[d="${VIDEO_SVG_PATH}"]`);
+                    const videoSvg = item.querySelector(`path[d="${PROFILE_PAGE_VIDEO_SVG_PATH}"]`);
                     if (videoSvg || pathnameList.includes('reels')) {
                         addVideoDownloadCoverBtn(item);
                     }

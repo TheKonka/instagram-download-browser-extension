@@ -125,7 +125,7 @@ export class StoriesPageHandler implements PageHandler {
                 url: url,
                 username: item.user.username,
                 datetime: dayjs.unix(media.taken_at),
-                id: item.id,
+                id: setting_format_use_indexing ? item.id : media.pk,
                 index: setting_format_use_indexing ? mediaIndex + 1 : undefined,
             });
             return true;
