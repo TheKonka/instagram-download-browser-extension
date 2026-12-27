@@ -104,6 +104,7 @@ const CONTROL_TAP_WINDOW = 1500;
 const TAP_SLOP = 10;
 const TAP_MAX_DURATION = 500;
 let clickGuardInstalled = false;
+let fullscreenFitInstalled = false;
 
 /**
  * The top-level layer (a child of <body>) a node belongs to. Instagram renders the
@@ -161,6 +162,8 @@ function freeVideoAt(videoTarget: HTMLVideoElement, x: number, y: number) {
             if (inStory) continue;
             break;
         }
+        // Another player over this one, such as a video in fullscreen, is not a cover layer.
+        if (node instanceof HTMLVideoElement || node.querySelector('video')) break;
         (node as HTMLElement).style.pointerEvents = 'none';
         overlays.push(node);
         if (overlays.length >= 12) break;
@@ -231,6 +234,16 @@ function installClickGuard() {
         if (!(videoTarget instanceof HTMLVideoElement)) return;
         // The explore clickthrough handler manages its own clicks.
         if (videoTarget.dataset.enableExploreNav === 'true') return;
+        // In fullscreen only the browser's player is on screen: play or pause it, and do
+        // not follow the link a feed video sits in, which would leave the page.
+        if (document.fullscreenElement === videoTarget) {
+            event.stopPropagation();
+            if (videoTarget.getBoundingClientRect().bottom - event.clientY <= CONTROL_ZONE_HEIGHT) return;
+            event.preventDefault();
+            if (videoTarget.paused) videoTarget.play().catch(() => {});
+            else videoTarget.pause();
+            return;
+        }
         const overlays = disabledOverlaysMap.get(videoTarget);
         if (!overlays?.length) return;
 
@@ -1187,6 +1200,18 @@ function fadeClippedGradients(videoPlayerMaskDiv: HTMLDivElement, videoTarget: H
 }
 
 /**
+ * Show the whole frame in fullscreen. Instagram sets `object-fit: cover` on its videos,
+ * which crops a portrait video to a narrow slice once it fills a wide screen.
+ */
+function installFullscreenFit() {
+    if (fullscreenFitInstalled) return;
+    fullscreenFitInstalled = true;
+    const style = document.createElement('style');
+    style.textContent = 'video:fullscreen { object-fit: contain !important; }';
+    (document.head || document.documentElement).appendChild(style);
+}
+
+/**
  * Turn on the browser's own video controls.
  *
  * Gecko only builds its controls widget when the `controls` attribute changes on
@@ -1327,6 +1352,7 @@ export function handleVideoMaskClip(videoPlayerMaskDiv: HTMLDivElement, videoTar
     keepPlayingOnTap?: boolean;
 } = {}) {
     enableNativeControls(videoTarget);
+    installFullscreenFit();
     // A previous pass may have clipped this player while it sat under another reel.
     if (videoTarget.style.clipPath) videoTarget.style.clipPath = '';
     if (videoTarget.dataset.customVolumeAttached !== 'true') {
