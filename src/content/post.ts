@@ -80,7 +80,7 @@ async function postGetUrl(articleNode: HTMLElement) {
             if (dotsList.length === 0) {
                 const currentButton = articleNode.querySelector('button[aria-current="step"]');
                 if (currentButton) {
-                   dotsList = currentButton.parentElement.querySelectorAll(':scope > button');
+                    dotsList = currentButton.parentElement?.querySelectorAll(':scope > button') || [];
                 }
             }
             // if get dots list fail, try get img url from img element attribute
@@ -90,7 +90,7 @@ async function postGetUrl(articleNode: HTMLElement) {
                 const { x, right } = articleNode.getBoundingClientRect();
                 for (const item of [...imgList]) {
                     const rect = item.getBoundingClientRect();
-                    if (rect.x > x && rect.right < right || rect.x ===0) {
+                    if (rect.x > x && rect.right < right || rect.x === 0) {
                         url = item.getAttribute('src');
                         return { url };
                     }

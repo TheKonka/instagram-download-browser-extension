@@ -65,7 +65,11 @@ let currentReplyBar: CurrentReplyBar | null = null;
 const stripStyled = new WeakMap<HTMLVideoElement, HTMLElement[]>();
 
 // Where each player's overlay is, so a tap can free the strip immediately.
-const playerContext = new WeakMap<HTMLVideoElement, { mask: HTMLDivElement; bottomDiv?: Node | null; replyBar?: HTMLElement | null }>();
+const playerContext = new WeakMap<HTMLVideoElement, {
+    mask: HTMLDivElement;
+    bottomDiv?: Node | null;
+    replyBar?: HTMLElement | null
+}>();
 
 // How long the strip stays free after a tap: Firefox hides its control bar 2 s after
 // the sound change that brought it up, whatever is touched in between.
@@ -87,7 +91,13 @@ let stripTaperAnimatable: boolean | null = null;
 
 // A player's freed strip on a touch layout: the overlay pieces faded out of it and the
 // shadow's taper fading in, and from when the strip may be cut away, once all are done.
-type StripFade = { open: boolean; cutFrom: number; cutTimer: number; pieces: Map<HTMLElement, Animation>; tapers: Set<Animation> };
+type StripFade = {
+    open: boolean;
+    cutFrom: number;
+    cutTimer: number;
+    pieces: Map<HTMLElement, Animation>;
+    tapers: Set<Animation>
+};
 const stripFades = new WeakMap<HTMLVideoElement, StripFade>();
 
 // Longest the browser's control bar is kept away for a press on Instagram's sound or
@@ -240,7 +250,8 @@ function installClickGuard() {
             event.stopPropagation();
             if (videoTarget.getBoundingClientRect().bottom - event.clientY <= CONTROL_ZONE_HEIGHT) return;
             event.preventDefault();
-            if (videoTarget.paused) videoTarget.play().catch(() => {});
+            if (videoTarget.paused) videoTarget.play().catch(() => {
+            });
             else videoTarget.pause();
             return;
         }
@@ -479,7 +490,10 @@ function openStripFade(videoTarget: HTMLVideoElement): StripFade {
             const context = playerContext.get(videoTarget);
             if (!context || !current.open || !controlsWanted()) return;
             if (stripFaded(current)) {
-                handleVideoMaskClip(context.mask, videoTarget, { bottomDiv: context.bottomDiv, replyBar: context.replyBar });
+                handleVideoMaskClip(context.mask, videoTarget, {
+                    bottomDiv: context.bottomDiv,
+                    replyBar: context.replyBar
+                });
                 // Anything found on the way starts a fade of its own, which is waited for too.
                 if (stripFaded(current)) return;
             }
@@ -516,7 +530,8 @@ function closeStripFade(videoTarget: HTMLVideoElement) {
             if (fade.open) return;
             animation.cancel();
             fade.pieces.delete(piece);
-        }, () => {});
+        }, () => {
+        });
     }
 }
 
@@ -565,7 +580,11 @@ function fadeStripPiece(piece: HTMLElement, fade: StripFade) {
             fade.pieces.delete(other);
         }
     }
-    fade.pieces.set(piece, piece.animate({ opacity: '0' }, { duration: STRIP_FADE_MS, easing: STRIP_FADE_EASING, fill: 'forwards' }));
+    fade.pieces.set(piece, piece.animate({ opacity: '0' }, {
+        duration: STRIP_FADE_MS,
+        easing: STRIP_FADE_EASING,
+        fill: 'forwards'
+    }));
 }
 
 /** Whether the shadow's taper can be animated, which needs its property registered. */
@@ -834,7 +853,10 @@ function watchBodyTaps() {
                 // A tap on the player itself: show the strip, bring the controls up.
                 lastPlayerTapTime = performance.now();
                 if (context) {
-                    handleVideoMaskClip(context.mask, video, { bottomDiv: context.bottomDiv, replyBar: context.replyBar });
+                    handleVideoMaskClip(context.mask, video, {
+                        bottomDiv: context.bottomDiv,
+                        replyBar: context.replyBar
+                    });
                     window.clearTimeout(hideStripTimer);
                     hideStripTimer = window.setTimeout(() => {
                         if (!controlsWanted()) clearStripStyling(video, context.mask);
@@ -881,7 +903,10 @@ function clipCoverLayers(videoTarget: HTMLVideoElement, clipHeight: number, repl
 
     for (const probeY of probeYs) {
         for (const probeX of probeXs) {
-            for (const node of document.elementsFromPoint(probeX, probeY)) {
+            const elements = document.elementsFromPoint(probeX, probeY);
+            const videoIndex = elements.indexOf(videoTarget);
+            if (videoIndex === -1) continue;
+            for (const node of elements) {
                 if (node === videoTarget) break;
                 if (!(node instanceof HTMLElement)) continue;
                 // A story's reply bar is never cut: it slides through the strip, and
@@ -1124,7 +1149,9 @@ function watchActivity() {
         // The pointer left the page, so it no longer rests anywhere on it.
         if (!event.relatedTarget) lastPointerX = lastPointerY = -1;
     }, { capture: true, passive: true });
-    document.addEventListener('keydown', () => { lastPressTime = performance.now(); }, { capture: true, passive: true });
+    document.addEventListener('keydown', () => {
+        lastPressTime = performance.now();
+    }, { capture: true, passive: true });
     document.addEventListener('play', noteToggle, true);
     document.addEventListener('pause', noteToggle, true);
 }
@@ -1382,7 +1409,11 @@ export function handleVideoMaskClip(videoPlayerMaskDiv: HTMLDivElement, videoTar
     const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const clipHeight = CONTROL_STRIP_REM * rootFontSize + bottomInset;
 
-    playerContext.set(videoTarget, { mask: videoPlayerMaskDiv, bottomDiv: customOptions.bottomDiv, replyBar: customOptions.replyBar });
+    playerContext.set(videoTarget, {
+        mask: videoPlayerMaskDiv,
+        bottomDiv: customOptions.bottomDiv,
+        replyBar: customOptions.replyBar
+    });
 
     // The strip is only freed while the controls are wanted. Clipping and fading do
     // not affect layout, so this comes and goes without moving the video.
