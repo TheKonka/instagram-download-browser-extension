@@ -106,6 +106,17 @@ const TAP_MAX_DURATION = 500;
 let clickGuardInstalled = false;
 
 /**
+ * The top-level layer (a child of <body>) a node belongs to. Instagram renders the
+ * app in one and opens viewers such as the reels overlay in another, on top of it.
+ * Anything from a different layer than the video is not part of its player.
+ */
+function topLayerOf(node: Element): Element {
+    let current = node;
+    while (current.parentElement && current.parentElement !== document.body) current = current.parentElement;
+    return current;
+}
+
+/**
  * Instagram paints invisible full-size layers over videos to capture clicks.
  * They also swallow hover, so the native browser controls only appear in the
  * strip where the player mask is clipped away. Make those layers click-through
@@ -137,9 +148,13 @@ function makeVideoHoverable(videoTarget: HTMLVideoElement) {
  */
 function freeVideoAt(videoTarget: HTMLVideoElement, x: number, y: number) {
     const inStory = window.location.pathname.startsWith('/stories/');
+    const videoLayer = topLayerOf(videoTarget);
     const overlays: Element[] = [];
     for (const node of document.elementsFromPoint(x, y)) {
         if (node === videoTarget || node.contains(videoTarget)) break;
+        // Another layer drawn over the video (e.g. the reels viewer opened over the feed)
+        // is not its cover; its elements must stay clickable.
+        if (topLayerOf(node) !== videoLayer) break;
         const box = node.getBoundingClientRect();
         // Only make full-video cover layers click-through, never stray UI pieces.
         if (!(box.width >= videoTarget.clientWidth * 0.8 && box.height >= videoTarget.clientHeight * 0.8)) {
@@ -849,6 +864,7 @@ function clipCoverLayers(videoTarget: HTMLVideoElement, clipHeight: number, repl
     const inset = bottomInsetMap.get(videoTarget) ?? 0;
     const probeYs = [rect.bottom - inset - CONTROL_ZONE_HEIGHT / 2, rect.bottom - clipHeight / 2];
     const probeXs = [0.15, 0.5, 0.85].map((share) => rect.x + rect.width * share);
+    const videoLayer = topLayerOf(videoTarget);
 
     for (const probeY of probeYs) {
         for (const probeX of probeXs) {
@@ -858,6 +874,8 @@ function clipCoverLayers(videoTarget: HTMLVideoElement, clipHeight: number, repl
                 // A story's reply bar is never cut: it slides through the strip, and
                 // rests in it while the viewer leaves it be.
                 if (replyBar?.contains(node)) continue;
+                // Elements of another layer drawn over this video are not its cover layers.
+                if (topLayerOf(node) !== videoLayer) continue;
                 // Never clip a player or anything holding one — not even a neighbouring
                 // reel, whose controls would then be cut away when it scrolls into view.
                 // Instagram recycles these nodes, so release any clip left on them.
