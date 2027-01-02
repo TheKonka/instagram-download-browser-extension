@@ -228,11 +228,11 @@ export class PostPageHandler implements PageHandler {
     }
 
     async onCustomButtonClick(target: HTMLAnchorElement) {
-        if (document.querySelector('div[role="dialog"]')) {
+        const dialog = target.closest('div[role="dialog"]');
+        if (dialog?.contains(getParentArticleNode(target))) {
             return postOnClicked(target);
-        } else {
-            return postDetailOnClicked(target);
         }
+        return postDetailOnClicked(target);
     }
 
     private handleVideo(dialogNode: HTMLDivElement | null) {

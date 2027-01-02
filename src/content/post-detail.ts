@@ -110,7 +110,8 @@ async function getUrl(containerNode: HTMLElement) {
 }
 
 export async function postDetailOnClicked(target: HTMLAnchorElement) {
-    const containerNode = document.querySelector<HTMLElement>('section main');
+    const containerNode = target.closest<HTMLElement>('div[role="dialog"], main') ??
+        document.querySelector<HTMLElement>('section main');
     if (!containerNode) return;
 
     const { setting_format_use_indexing } = storageCache.settings;
@@ -131,9 +132,9 @@ export async function postDetailOnClicked(target: HTMLAnchorElement) {
                 posterName = res.owner;
                 postTime = dayjs.unix(res.taken_at);
             } else {
-                postTime = document.querySelector('time')?.getAttribute('datetime');
-                const name = document.querySelector<HTMLDivElement>(
-                    'section main>div>div>div>div:nth-child(2)>div>div>div>div:nth-child(2)>div>div>div'
+                postTime = containerNode.querySelector('time')?.getAttribute('datetime');
+                const name = containerNode.querySelector<HTMLDivElement>(
+                    ':scope > div>div>div>div:nth-child(2)>div>div>div>div:nth-child(2)>div>div>div'
                 );
                 if (name) {
                     posterName = name.innerText || posterName;
