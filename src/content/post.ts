@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { checkType, downloadResource, getUrlFromInfoApi, openInNewTab, } from './utils/fn';
 import { getMediaName } from './utils/filename';
 import { getCurrentStepFromDotsList, getParentArticleNode } from "./utils/dom";
-import { CLASS_CUSTOM_BUTTON, likeIconSelector, MediaType, tagIconSelector } from "../constants";
+import { CLASS_CUSTOM_BUTTON, likeIconSelector, MediaType, shareIconSelector, tagIconSelector } from "../constants";
 import { storageCache } from './utils/storage';
 import type { IconColor } from '../types/global';
 import { handleVideoMaskClip } from "./utils/video";
@@ -184,6 +184,23 @@ export async function postOnClicked(target: HTMLAnchorElement) {
     }
 }
 
+function findLightboxActionRow(dialog: HTMLElement): Element | null {
+    // Share is available even when the post limits comments.
+    const commentIconSelector = 'path[d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z"]';
+    const actions = 'button, [role="button"]';
+    for (const icon of dialog.querySelectorAll(`${shareIconSelector}, ${commentIconSelector}`)) {
+        for (let row = icon.parentElement; row && row !== dialog; row = row.parentElement) {
+            if (getComputedStyle(row).display !== 'flex') continue;
+
+            let controls = 0;
+            for (const child of row.children) {
+                if ((child.matches(actions) || child.querySelector(actions)) && ++controls === 2) return row;
+            }
+        }
+    }
+    return null;
+}
+
 export class PostPageHandler implements PageHandler {
     match(url: URL, pathnameList: string[]) {
         const isPostDetailWithNameInUrl = pathnameList.length === 3 && pathnameList[1] === 'p'; // https://www.instagram.com/frankinjection/p/CwAb4TEoRE_/?img_index=1
@@ -218,7 +235,7 @@ export class PostPageHandler implements PageHandler {
         }
 
         const likeBtn = wrapperNode?.querySelector(likeIconSelector);
-        const btnsContainer =
+        const btnsContainer = (dialogNode && findLightboxActionRow(dialogNode)) ||
             document.querySelector('div[role="presentation"] section') ||
             document.querySelector('main[role="main"] section') ||
             likeBtn?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode?.parentNode;
